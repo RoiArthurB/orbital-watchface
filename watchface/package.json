@@ -1,0 +1,25 @@
+{
+  "name": "orbital-watchface",
+  "author": "Arthur Brugière",
+  "version": "1.0.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Orbital",
+    "uuid": "93292f64-f96f-48ea-9a24-daff6e53c61a",
+    "sdkVersion": "3",
+    "enableMultiJS": false,
+    "targetPlatforms": ["basalt"],
+    "watchapp": { "watchface": true },
+    "capabilities": ["health"],
+    "messageKeys": ["Events", "Cals", "Planet", "Spin", "Unit", "Goal", "SunRise", "SunSet"],
+    "resources": {
+      "media": [
+        { "type": "raw", "name": "FONT_S", "file": "fonts/small.bin" },
+        { "type": "raw", "name": "FONT_T", "file": "fonts/title.bin" },
+        { "type": "raw", "name": "FONT_B", "file": "fonts/big.bin" }
+      ]
+    }
+  }
+}
