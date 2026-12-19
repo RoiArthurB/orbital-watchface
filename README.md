@@ -22,16 +22,33 @@ Two parts:
 
 ## Get the builds
 
-Every push builds both parts in GitHub Actions. Open the latest run under **Actions → Build** and download:
+Download `orbital-vX.Y.Z.pbw` and `orbital-companion-vX.Y.Z.apk` from the latest release under **Releases**. Every push also builds both parts in **Actions → Build** (`orbital-watchface` and `orbital-companion`).
 
-- `orbital-watchface` → `watchface.pbw`
-- `orbital-companion` → `app-release.apk`
+## Make a release
+
+Tag `main` and push the tag:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+CI builds both parts, runs the emulator and end-to-end tests, then publishes the release with the two files and notes listing the merged pull requests. The tag's version goes into both apps.
+
+Android only updates an app signed with the same key, so sign releases with your own key once:
+
+```sh
+keytool -genkeypair -keystore orbital.jks -alias orbital -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 orbital.jks
+```
+
+Add three repository secrets under **Settings → Secrets and variables → Actions**: `ANDROID_KEYSTORE` (the base64 output), `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` (`orbital`). Use the same password for the key when keytool asks. Keep `orbital.jks` safe. Without the secrets, releases are signed with a throwaway debug key, so each new APK has to be installed after uninstalling the old one.
 
 ## Install
 
 1. In Gadgetbridge, open the Pebble settings and turn on third-party app access (PebbleKit).
-2. Open `watchface.pbw` with Gadgetbridge on the phone to install the face.
-3. Install `app-release.apk`, open **Orbital**, allow calendar and location access.
+2. Open the `.pbw` file with Gadgetbridge on the phone to install the face.
+3. Install the companion APK, open **Orbital**, allow calendar and location access.
 4. Pick your planet, distance unit, calendars and waypoint shapes, then tap **Send to watch now**.
 
 The app then refreshes the watch every 30 minutes and whenever a calendar changes.

@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -23,6 +24,12 @@ jobs:
         run: |
           uv tool install --python 3.13 pebble-tool
           yes | pebble sdk install latest
+      - name: Set version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: watchface
+        run: |
+          IFS=. read -r major minor _ <<< "${GITHUB_REF_NAME#v}"
+          jq --arg v "$major.${minor:-0}.0" '.version = $v' package.json > p.json && mv p.json package.json
       - name: Build
         working-directory: watchface
         run: pebble build
@@ -129,8 +136,20 @@ jobs:
         with:
           gradle-version: "9.9.4"
           cache-read-only: false
+      - name: Load signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        if: env.KEYSTORE != ''
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ORBITAL_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - name: Build and lint
         working-directory: android
+        env:
+          ORBITAL_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ORBITAL_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ORBITAL_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+          ORBITAL_VERSION_CODE: ${{ github.run_number }}
         run: |
           for i in 1 2 3; do
             gradle --no-daemon assembleRelease lintRelease && exit 0
@@ -141,3 +160,23 @@ jobs:
         with:
           name: orbital-companion
           path: android/app/build/outputs/apk/release/app-release.apk
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [watchface, emulator, e2e, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: orbital-*
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv watchface.pbw "orbital-$GITHUB_REF_NAME.pbw"
+          mv app-release.apk "orbital-companion-$GITHUB_REF_NAME.apk"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes \
+            "orbital-$GITHUB_REF_NAME.pbw" "orbital-companion-$GITHUB_REF_NAME.apk"

@@ -10,8 +10,18 @@ android {
         applicationId = "io.github.roiarthurb.orbital"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = System.getenv("ORBITAL_VERSION_CODE")?.toIntOrNull() ?: 1
+        versionName = System.getenv("ORBITAL_VERSION")?.removePrefix("v")?.ifEmpty { null } ?: "1.0.0"
+    }
+
+    val keystore = System.getenv("ORBITAL_KEYSTORE")?.let(::file)
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = keystore
+            storePassword = System.getenv("ORBITAL_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("ORBITAL_KEY_ALIAS")
+            keyPassword = System.getenv("ORBITAL_KEYSTORE_PASSWORD")
+        }
     }
 
     buildTypes {
@@ -19,7 +29,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keystore != null) "release" else "debug")
         }
     }
 
