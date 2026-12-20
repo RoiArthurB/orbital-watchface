@@ -46,10 +46,10 @@ Add three repository secrets under **Settings → Secrets and variables → Acti
 
 ## Install
 
-1. In Gadgetbridge, open the Pebble settings and turn on third-party app access (PebbleKit).
+1. In Gadgetbridge, tap the gear icon on your Pebble's card, open **Developer**, and turn on **Allow 3rd party Android App access**. Then disconnect and reconnect the watch: Gadgetbridge only reads this switch when it connects.
 2. Open the `.pbw` file with Gadgetbridge on the phone to install the face.
 3. Install the companion APK, open **Orbital**, allow calendar and location access.
-4. Pick your planet, distance unit, calendars and waypoint shapes, then tap **Send to watch now**.
+4. Pick your planet, distance unit, calendars and waypoint shapes, then tap **Send to watch now**. The line under the button says whether Gadgetbridge accepted it.
 
 The app then refreshes the watch every 30 minutes and whenever a calendar changes.
 

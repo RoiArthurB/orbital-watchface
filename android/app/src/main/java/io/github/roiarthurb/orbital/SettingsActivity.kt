@@ -204,8 +204,15 @@ class SettingsActivity : Activity() {
         status.text = "Sending…"
         Thread {
             val ok = Sync.run(applicationContext)
+            val gb = Pebble.state(applicationContext)
             runOnUiThread {
-                status.text = if (ok) "Sent. The watch updates within a few seconds." else "Calendar access is needed first."
+                status.text = when {
+                    !ok -> "Calendar access is needed first."
+                    gb == null -> "Sent, but Gadgetbridge didn't answer. Is it installed and running?"
+                    !gb.first -> "Sent, but Gadgetbridge says the watch isn't connected."
+                    !gb.second -> "Gadgetbridge is blocking it. In the Pebble's settings, open Developer, turn on \"Allow 3rd party Android App access\", then disconnect and reconnect the watch."
+                    else -> "Sent. The watch updates within a few seconds."
+                }
             }
         }.start()
     }
